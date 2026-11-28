@@ -1,0 +1,8 @@
+{
+  "name": "FlareOS",
+  "description": "One dashboard. Multiple Cloudflare accounts. Centralized Worker deployments.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

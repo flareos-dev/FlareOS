@@ -1,0 +1,53 @@
+name = "flareos"
+main = "src/worker/cloudflare-entry.ts"
+compatibility_date = "2026-01-01"
+compatibility_flags = ["nodejs_compat"]
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*", "/_proxy-gateway/*"]
+
+# D1 Relational Database (auto-provisioned & auto-assigned on `wrangler deploy` / Deploy to Cloudflare)
+[[d1_databases]]
+binding = "DB"
+migrations_dir = "migrations"
+
+# R2 Object Storage for source packages, revisions, and backups (auto-provisioned & auto-assigned)
+[[r2_buckets]]
+binding = "SOURCE_BUCKET"
+
+# KV Namespace for rate limiting, session caching, and temporary OAuth/proxy state (auto-provisioned & auto-assigned)
+[[kv_namespaces]]
+binding = "APP_KV"
+
+# Optional: Dedicated Cloudflare Queues for high-scale async deployments (requires Workers Paid plan).
+# When omitted, FlareOS automatically executes deployment jobs cleanly via Worker background tasks.
+# [[queues.producers]]
+# binding = "DEPLOY_QUEUE"
+# queue = "flareos-deploy-queue"
+#
+# [[queues.consumers]]
+# queue = "flareos-deploy-queue"
+# max_batch_size = 5
+# max_batch_timeout = 5
+# max_retries = 3
+# dead_letter_queue = "flareos-deploy-dlq"
+
+# Scheduled Worker inventory synchronization (every 15 minutes)
+[triggers]
+crons = ["*/15 * * * *"]
+
+[vars]
+ENCRYPTION_KEY_VERSION = "v1"
+DEPLOY_MAX_CONCURRENCY = "5"
+DEPLOY_MAX_RETRIES = "3"
+CLOUDFLARE_OAUTH_SCOPES = "openid profile email offline_access workers-platform.read workers-platform.write account:read"
+
+# Optional Production Secrets (`npx wrangler secret put <KEY>` — auto-generated fallback is stored in APP_KV if unset):
+# - ENCRYPTION_KEY (recommended 32-byte base64 AES-256-GCM key)
+# - SESSION_SECRET
+# - CLOUDFLARE_OAUTH_CLIENT_ID
+# - CLOUDFLARE_OAUTH_CLIENT_SECRET
+# - APP_URL
